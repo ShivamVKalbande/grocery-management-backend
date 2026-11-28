@@ -1,0 +1,69 @@
+﻿product_code,name,name_marathi,name_hindi,other_words,category,unit,mrp,purchase_price,selling_price,min_stock,opening_stock,status
+SUGAR-LOOSE,Sugar,साखर,चीनी,"cheeni, sakhar, शक्कर",Staples,KG,,40.00,46.00,20,100,ACTIVE
+RICE-KOLAM,Kolam Rice,कोलम तांदूळ,कोलम चावल,"chawal, tandul, rice",Staples,KG,,48.00,56.00,25,100,ACTIVE
+RICE-BASMATI,Basmati Rice,बासमती तांदूळ,बासमती चावल,"chawal, tandul, basmati",Staples,KG,,85.00,100.00,10,50,ACTIVE
+RICE-INDRAYANI,Indrayani Rice,इंद्रायणी तांदूळ,इंद्रायणी चावल,"chawal, tandul",Staples,KG,,58.00,68.00,10,50,ACTIVE
+WHEAT-LOOSE,Wheat,गहू,गेहूं,"gehu, gahu, gehun",Staples,KG,,32.00,38.00,25,100,ACTIVE
+ATTA-LOOSE,Wheat Flour (Atta),गव्हाचे पीठ,आटा,"atta, kanik, पीठ, gavhache peeth",Staples,KG,,36.00,42.00,20,60,ACTIVE
+JOWAR-LOOSE,Jowar,ज्वारी,ज्वार,"jwari, jowar",Staples,KG,,42.00,50.00,10,40,ACTIVE
+BAJRA-LOOSE,Bajra,बाजरी,बाजरा,"bajri, bajra",Staples,KG,,34.00,40.00,10,40,ACTIVE
+POHA-LOOSE,Poha (Flattened Rice),पोहे,पोहा,"pohe, poha, chivda",Staples,KG,,50.00,60.00,10,40,ACTIVE
+RAVA-LOOSE,Rava (Sooji),रवा,सूजी,"rava, sooji, suji, semolina",Staples,KG,,40.00,48.00,10,30,ACTIVE
+BESAN-LOOSE,Besan (Gram Flour),बेसन,बेसन,"besan, chana peeth",Staples,KG,,80.00,95.00,5,25,ACTIVE
+SALT-TATA-1KG,Tata Salt 1 kg,टाटा मीठ,टाटा नमक,"mith, namak, salt",Staples,PIECE,28.00,23.00,27.00,10,40,ACTIVE
+JAGGERY-LOOSE,Jaggery,गूळ,गुड़,"gul, gud, gur",Staples,KG,,50.00,60.00,5,20,ACTIVE
+TUR-DAL,Toor Dal,तूर डाळ,अरहर दाल,"tur, toor, arhar, dal, daal",Pulses,KG,,140.00,160.00,10,40,ACTIVE
+MOONG-DAL,Moong Dal,मूग डाळ,मूंग दाल,"moong, mug, dal",Pulses,KG,,110.00,128.00,5,25,ACTIVE
+CHANA-DAL,Chana Dal,हरभरा डाळ,चना दाल,"chana, harbhara, dal",Pulses,KG,,82.00,96.00,5,25,ACTIVE
+MASOOR-DAL,Masoor Dal,मसूर डाळ,मसूर दाल,"masoor, masur, dal",Pulses,KG,,90.00,106.00,5,20,ACTIVE
+URAD-DAL,Urad Dal,उडीद डाळ,उड़द दाल,"urad, udid, dal",Pulses,KG,,115.00,134.00,5,20,ACTIVE
+KABULI-CHANA,Kabuli Chana,काबुली चणे,काबुली चना,"chole, chana, chickpeas",Pulses,KG,,110.00,130.00,5,20,ACTIVE
+MATKI-LOOSE,Matki (Moth Beans),मटकी,मोठ,"matki, moth",Pulses,KG,,100.00,118.00,3,15,ACTIVE
+RAJMA-LOOSE,Rajma,राजमा,राजमा,"rajma, kidney beans",Pulses,KG,,130.00,150.00,3,15,ACTIVE
+OIL-SUNFL-1L,Fortune Sunflower Oil 1 L,सूर्यफूल तेल,सूरजमुखी तेल,"tel, oil, sunflower",Oil & Ghee,PIECE,175.00,148.00,165.00,10,30,ACTIVE
+OIL-GROUNDNUT-1L,Groundnut Oil 1 L,शेंगदाणा तेल,मूंगफली तेल,"tel, shengdana, moongfali",Oil & Ghee,PIECE,210.00,178.00,198.00,5,20,ACTIVE
+OIL-SOYA-1L,Soyabean Oil 1 L,सोयाबीन तेल,सोयाबीन तेल,"tel, soya",Oil & Ghee,PIECE,160.00,132.00,150.00,5,20,ACTIVE
+GHEE-AMUL-500ML,Amul Ghee 500 ml,अमूल तूप,अमूल घी,"tup, ghee, ghi",Oil & Ghee,PIECE,325.00,290.00,315.00,3,12,ACTIVE
+TURMERIC-200G,Turmeric Powder 200 g,हळद,हल्दी,"halad, haldi",Spices,PIECE,60.00,45.00,55.00,5,20,ACTIVE
+CHILLI-200G,Red Chilli Powder 200 g,लाल तिखट,लाल मिर्च,"tikhat, mirchi, mirch",Spices,PIECE,80.00,62.00,74.00,5,20,ACTIVE
+CORIANDER-200G,Coriander Powder 200 g,धणे पावडर,धनिया पाउडर,"dhane, dhaniya",Spices,PIECE,55.00,40.00,50.00,5,15,ACTIVE
+MDH-GARAM-100G,MDH Garam Masala 100 g,गरम मसाला,गरम मसाला,"masala, garam masala",Spices,PIECE,88.00,72.00,84.00,3,12,ACTIVE
+GODA-MASALA-200G,Goda Masala 200 g,गोडा मसाला,गोडा मसाला,"masala, goda",Spices,PIECE,90.00,70.00,84.00,3,10,ACTIVE
+JEERA-100G,Cumin Seeds (Jeera) 100 g,जिरे,जीरा,"jeera, jire, cumin",Spices,PIECE,70.00,52.00,64.00,3,15,ACTIVE
+MUSTARD-100G,Mustard Seeds 100 g,मोहरी,राई,"mohari, rai, sarson",Spices,PIECE,25.00,16.00,22.00,5,20,ACTIVE
+HING-50G,Hing (Asafoetida) 50 g,हिंग,हींग,"hing, heeng",Spices,PIECE,95.00,76.00,90.00,2,10,ACTIVE
+MILK-AMUL-500ML,Amul Taaza Milk 500 ml,दूध,दूध,"dudh, doodh, milk",Dairy & Bakery,PIECE,28.00,25.00,28.00,10,30,ACTIVE
+CURD-400G,Curd 400 g,दही,दही,"dahi, curd",Dairy & Bakery,PIECE,35.00,29.00,34.00,5,15,ACTIVE
+PANEER-200G,Paneer 200 g,पनीर,पनीर,paneer,Dairy & Bakery,PIECE,95.00,80.00,92.00,3,10,ACTIVE
+BUTTER-AMUL-100G,Amul Butter 100 g,लोणी,मक्खन,"butter, loni, makhan",Dairy & Bakery,PIECE,58.00,52.00,57.00,5,15,ACTIVE
+BREAD-400G,Bread 400 g,पाव,ब्रेड,"pav, bread",Dairy & Bakery,PIECE,45.00,38.00,45.00,5,15,ACTIVE
+EGGS-6,Eggs (6),अंडी,अंडे,"anda, andi, eggs",Dairy & Bakery,PIECE,48.00,40.00,46.00,5,20,ACTIVE
+BISC-PARLEG-250G,Parle-G Biscuits 250 g,पार्ले-जी बिस्किट,पारले-जी बिस्कुट,"biscuit, parle",Snacks & Biscuits,PIECE,25.00,21.00,25.00,10,40,ACTIVE
+BISC-MARIE-250G,Marie Biscuits 250 g,मारी बिस्किट,मैरी बिस्कुट,"biscuit, marie",Snacks & Biscuits,PIECE,40.00,33.00,38.00,5,20,ACTIVE
+BISC-GOODDAY-200G,Good Day Cashew 200 g,गुड डे बिस्किट,गुड डे बिस्कुट,"biscuit, good day",Snacks & Biscuits,PIECE,50.00,42.00,48.00,5,20,ACTIVE
+MAGGI-280G,Maggi Noodles 280 g (4 pack),मॅगी,मैगी,"maggi, noodles",Snacks & Biscuits,PIECE,60.00,52.00,58.00,10,30,ACTIVE
+CHIVDA-200G,Chivda 200 g,चिवडा,चिवड़ा,"chivda, namkeen",Snacks & Biscuits,PIECE,50.00,38.00,46.00,5,20,ACTIVE
+BHUJIA-200G,Aloo Bhujia 200 g,आलू भुजिया,आलू भुजिया,"bhujia, namkeen, haldiram",Snacks & Biscuits,PIECE,55.00,45.00,52.00,5,20,ACTIVE
+CHIPS-LAYS-52G,Lay's Chips 52 g,चिप्स,चिप्स,"chips, wafers, lays",Snacks & Biscuits,PIECE,20.00,16.50,20.00,10,40,ACTIVE
+TEA-TATA-250G,Tata Tea Premium 250 g,चहा पावडर,चाय पत्ती,"chaha, chai, tea",Beverages,PIECE,140.00,118.00,134.00,5,20,ACTIVE
+TEA-REDLABEL-250G,Red Label Tea 250 g,रेड लेबल चहा,रेड लेबल चाय,"chaha, chai, tea",Beverages,PIECE,150.00,126.00,144.00,5,20,ACTIVE
+COFFEE-BRU-50G,Bru Instant Coffee 50 g,कॉफी,कॉफ़ी,"coffee, bru",Beverages,PIECE,120.00,100.00,115.00,3,10,ACTIVE
+BOURNVITA-500G,Bournvita 500 g,बोर्नव्हिटा,बॉर्नविटा,"bournvita, health drink",Beverages,PIECE,255.00,220.00,245.00,2,8,ACTIVE
+SOFTDRINK-750ML,Cold Drink 750 ml,शीतपेय,कोल्ड ड्रिंक,"cold drink, soda, thanda",Beverages,PIECE,45.00,37.00,45.00,5,24,ACTIVE
+COLG-100G,Colgate Strong Teeth 100 g,कोलगेट,कोलगेट,"toothpaste, paste, manjan, मंजन",Personal Care,PIECE,62.00,52.00,60.00,5,24,ACTIVE
+SOAP-LIFEBUOY-4,Lifebuoy Soap (4 × 100 g),लाईफबॉय साबण,लाइफबॉय साबुन,"sabun, saban, soap",Personal Care,PIECE,140.00,118.00,134.00,5,15,ACTIVE
+SOAP-LUX-100G,Lux Soap 100 g,लक्स साबण,लक्स साबुन,"sabun, saban, soap",Personal Care,PIECE,42.00,35.00,40.00,5,20,ACTIVE
+SHAMPOO-CLINIC-175ML,Clinic Plus Shampoo 175 ml,शाम्पू,शैम्पू,shampoo,Personal Care,PIECE,130.00,108.00,124.00,3,10,ACTIVE
+OIL-COCONUT-PARACHUTE-200ML,Parachute Coconut Oil 200 ml,खोबरेल तेल,नारियल तेल,"khobrel, nariyal, coconut oil, hair oil",Personal Care,PIECE,110.00,92.00,106.00,3,12,ACTIVE
+TOOTHBRUSH,Toothbrush,टूथब्रश,टूथब्रश,"brush, toothbrush",Personal Care,PIECE,40.00,28.00,36.00,5,20,ACTIVE
+DETERG-SURF-1KG,Surf Excel Easy Wash 1 kg,सर्फ एक्सेल,सर्फ एक्सेल,"surf, washing powder, kapde dhune",Household,PIECE,145.00,124.00,140.00,5,15,ACTIVE
+DETERG-WHEEL-1KG,Wheel Detergent 1 kg,व्हील पावडर,व्हील पाउडर,"wheel, washing powder",Household,PIECE,80.00,66.00,76.00,5,15,ACTIVE
+DISHBAR-VIM,Vim Bar 300 g,विम बार,विम बार,"vim, bartan, bhandi",Household,PIECE,35.00,28.00,33.00,5,20,ACTIVE
+PHENYL-1L,Phenyl 1 L,फिनाईल,फिनाइल,"phenyl, floor cleaner",Household,PIECE,90.00,62.00,80.00,3,10,ACTIVE
+AGARBATTI,Agarbatti,अगरबत्ती,अगरबत्ती,"agarbatti, incense, pooja",Household,PIECE,50.00,36.00,45.00,5,20,ACTIVE
+MATCHBOX-10,Matchbox (10),काडेपेटी,माचिस,"machis, kadepeti, match",Household,PIECE,20.00,15.00,20.00,5,20,ACTIVE
+CANDLE-PACK,Candles (pack of 6),मेणबत्ती,मोमबत्ती,"candle, menbatti",Household,PIECE,40.00,28.00,36.00,3,10,ACTIVE
+CASHEW-250G,Cashew 250 g,काजू,काजू,"kaju, cashew",Dry Fruits,PIECE,320.00,260.00,300.00,2,8,ACTIVE
+ALMOND-250G,Almonds 250 g,बदाम,बादाम,"badam, almond",Dry Fruits,PIECE,300.00,240.00,280.00,2,8,ACTIVE
+RAISIN-250G,Raisins 250 g,मनुका,किशमिश,"manuka, kishmish, raisins",Dry Fruits,PIECE,120.00,90.00,110.00,2,8,ACTIVE
+GROUNDNUT-LOOSE,Groundnuts,शेंगदाणे,मूंगफली,"shengdane, moongfali, peanuts",Dry Fruits,KG,,120.00,140.00,5,20,ACTIVE
