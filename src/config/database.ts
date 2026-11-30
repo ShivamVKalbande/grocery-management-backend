@@ -9,6 +9,7 @@
  *   - INSERT without RETURNING gets `RETURNING *`, so `insertId` is the new row's id
  * Money and quantities (NUMERIC) come back as strings, so no rounding ever happens in JavaScript.
  */
+import { dbConnectionConfig, describeDb } from './dbConnection';
 import pg from 'pg';
 import { env } from './env';
 
@@ -113,11 +114,9 @@ async function run(client: pg.Pool | pg.PoolClient, sql: string, params: Params)
 }
 
 const raw = new pg.Pool({
-  host: env.db.host,
-  port: env.db.port,
-  user: env.db.user,
-  password: env.db.password,
-  database: env.db.database,
+  ...(env.db.url
+    ? dbConnectionConfig({ DATABASE_URL: env.db.url })
+    : { host: env.db.host, port: env.db.port, user: env.db.user, password: env.db.password, database: env.db.database }),
   max: env.db.connectionLimit,
   // Every connection works in the shop's time zone, so CURRENT_DATE and ::date mean "today in India".
   options: `-c TimeZone=${env.db.timeZone}`,
@@ -140,7 +139,7 @@ export async function checkDbConnection(): Promise<void> {
     console.log('⏳ Checking PostgreSQL database connection...');
     await raw.query('SELECT 1');
     console.log('✅ PostgreSQL database connected successfully!');
-    console.log(`🗄️ Connected Database: ${env.db.database}`);
+    console.log(`🗄️ Connected Database: ${describeDb()}`);
   } catch (error) {
     console.error('❌ PostgreSQL database connection failed!');
     console.error('Error Message:', error instanceof Error ? error.message : error);

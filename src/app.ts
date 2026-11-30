@@ -23,6 +23,7 @@ import voiceRoutes from './modules/voice/routes';
 
 export function createApp() {
   const app = express();
+  if (env.trustProxy) app.set('trust proxy', env.trustProxy); // see TRUST_PROXY in .env.example
 
   app.use(helmet());
   app.use(cors({ origin: env.corsOrigin, credentials: true }));

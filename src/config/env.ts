@@ -16,11 +16,13 @@ export const env = {
   port: Number(process.env.PORT ?? 4000),
 
   db: {
-    host: required('DB_HOST'),
+    // A hosted database (Neon, Render…) gives one DATABASE_URL; your own PostgreSQL uses the DB_* settings.
+    url: process.env.DATABASE_URL?.trim() || undefined,
+    host: process.env.DATABASE_URL ? (process.env.DB_HOST ?? '') : required('DB_HOST'),
     port: Number(process.env.DB_PORT ?? 5432),
-    user: required('DB_USER'),
+    user: process.env.DATABASE_URL ? (process.env.DB_USER ?? '') : required('DB_USER'),
     password: process.env.DB_PASSWORD ?? '', // empty string is valid (e.g. local root with no password)
-    database: required('DB_NAME'),
+    database: process.env.DATABASE_URL ? (process.env.DB_NAME ?? '') : required('DB_NAME'),
     connectionLimit: Number(process.env.DB_CONNECTION_LIMIT ?? 10),
     // "Today" in reports and the dashboard is the shop's day, not the server's. Indian shops: Asia/Kolkata.
     timeZone: process.env.DB_TIMEZONE ?? 'Asia/Kolkata',
@@ -33,7 +35,17 @@ export const env = {
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? '7d',
   },
 
-  corsOrigin: process.env.CORS_ORIGIN ?? '*',
+  // One address, or several separated by commas (e.g. your Vercel address and a custom domain).
+  corsOrigin: (() => {
+    const v = process.env.CORS_ORIGIN ?? '*';
+    if (v === '*') return '*';
+    const list = v.split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
+    return list.length === 1 ? list[0] : list;
+  })() as string | string[],
+
+  // Behind a hosting proxy (Render, Railway, Heroku…) set TRUST_PROXY=1 so the rate limits see each visitor's own
+  // address instead of the proxy's (otherwise everyone shares one limit and sign-ins get blocked).
+  trustProxy: process.env.TRUST_PROXY ? (/^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY === 'true') : false,
 
   rateLimit: {
     windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS ?? 900000),

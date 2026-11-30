@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 import pg from 'pg';
+import { dbConnectionConfig, describeDb } from '../src/config/dbConnection';
 
 const args = process.argv.slice(2);
 const useTest = args.includes('--test');
@@ -20,26 +21,24 @@ const statusOnly = args.includes('--status');
 const markIdx = args.indexOf('--mark-applied');
 const markApplied = markIdx === -1 ? null : args[markIdx + 1];
 const envFile = path.join(__dirname, '..', useTest ? '.env.test' : '.env');
-if (!fs.existsSync(envFile)) {
-  console.error(`✗ ${path.basename(envFile)} not found. Copy ${path.basename(envFile)}.example to ${path.basename(envFile)} and fill in the database settings.`);
+// On a host (Render…) there is no .env file: the settings come from the dashboard's environment variables.
+const hostedUrl = !useTest && process.env.DATABASE_URL;
+if (fs.existsSync(envFile)) {
+  dotenv.config({ path: envFile, override: !hostedUrl }); // a DATABASE_URL given on the command line wins over .env
+} else if (!hostedUrl) {
+  console.error(`✗ ${path.basename(envFile)} not found. Copy ${path.basename(envFile)}.example to ${path.basename(envFile)} and fill in the database settings (or set DATABASE_URL).`);
   process.exit(1);
 }
-dotenv.config({ path: envFile, override: true });
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'migrations');
 
 async function main() {
-  const dbName = process.env.DB_NAME;
+  const usingUrl = !useTest && !!process.env.DATABASE_URL;
+  const dbName = usingUrl ? describeDb() : process.env.DB_NAME;
   if (!dbName) throw new Error(`DB_NAME is missing in ${path.basename(envFile)}`);
   if (useTest && !/test/i.test(dbName)) throw new Error(`.env.test points at "${dbName}". The test database's name must contain "test", because the tests delete everything in it.`);
 
-  const client = new pg.Client({
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? 5432),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: dbName,
-  });
+  const client = new pg.Client(usingUrl ? dbConnectionConfig() : dbConnectionConfig({ ...process.env, DATABASE_URL: '' }));
   try {
     await client.connect();
   } catch (e) {
@@ -49,7 +48,7 @@ async function main() {
     if (err.code === 'ECONNREFUSED') throw new Error(`Can't reach PostgreSQL at ${process.env.DB_HOST}:${process.env.DB_PORT ?? 5432}. Is it installed and running?`);
     throw e;
   }
-  console.log(`Database: ${dbName} (${process.env.DB_HOST ?? 'localhost'}, PostgreSQL)`);
+  console.log(`Database: ${usingUrl ? dbName : `${dbName} (${process.env.DB_HOST ?? 'localhost'}, PostgreSQL)`}`);
 
   await client.query('CREATE TABLE IF NOT EXISTS schema_migrations (name VARCHAR(255) PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())');
   const files = fs.readdirSync(MIGRATIONS_DIR).filter((f) => /^\d+_.*\.sql$/.test(f)).sort();

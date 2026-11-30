@@ -51,5 +51,8 @@
     ],
     "maxWorkers": 1
   },
-  "description": ""
+  "description": "",
+  "engines": {
+    "node": "22.x"
+  }
 }

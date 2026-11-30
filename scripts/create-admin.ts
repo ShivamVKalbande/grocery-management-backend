@@ -3,13 +3,17 @@
  * this role on purpose.
  *
  *   npm run create-admin -- --mobile 9000000001 --password "a-strong-password" --name "Platform Admin"
+ *   (for a hosted database, put DATABASE_URL in front: see the deployment guide)
  */
 import path from 'path';
 import dotenv from 'dotenv';
 import pg from 'pg';
 import bcrypt from 'bcrypt';
+import { dbConnectionConfig, describeDb } from '../src/config/dbConnection';
 
-dotenv.config({ path: path.join(__dirname, '..', '.env'), override: true });
+// A DATABASE_URL given on the command line (e.g. Neon's) wins over .env; without one, .env's settings are used.
+const givenUrl = process.env.DATABASE_URL;
+dotenv.config({ path: path.join(__dirname, '..', '.env'), override: !givenUrl });
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,14 +27,9 @@ async function main() {
   if (!mobile || !/^\d{10}$/.test(mobile)) throw new Error('Give a 10-digit mobile: --mobile 9000000001');
   if (!password || password.length < 8) throw new Error('Give a password of at least 8 characters: --password "…"');
 
-  const client = new pg.Client({
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? 5432),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-  });
+  const client = new pg.Client(dbConnectionConfig());
   await client.connect();
+  console.log(`Database: ${describeDb()}`);
   const hash = await bcrypt.hash(password, Number(process.env.BCRYPT_ROUNDS ?? 10));
   const { rows } = await client.query<{ id: string; created: boolean }>(
     `INSERT INTO users (name, mobile, password_hash, is_platform_admin) VALUES ($1, $2, $3, TRUE)
