@@ -8,6 +8,7 @@ import { writeAuditLog } from '../audit/service';
 import { customersRepository } from '../customers/repository';
 import { invoicesService } from '../invoices/service';
 import { notificationsService } from '../notifications/service';
+import { onlineChannelOf } from '../shops/service';
 import { priceLine, PriceStep, savedVsMrp, stepsOf, sumLines } from '../pricing/engine';
 import { startWaitingPriceIfDue } from '../products/waitingPrice';
 import { loadPricingInputs } from '../pricing/repository';
@@ -28,7 +29,12 @@ const ALLOWED_TRANSITIONS: Record<string, string[]> = {
   CANCELLED: [],
 };
 
-function toPublicOrder(row: OrderRow, items: OrderItemRow[], payment: { method: string; status: string } | null, includeCustomer: boolean, shopTolerance = '1.00') {
+/** Paid, or the customer says they sent the money by UPI. */
+function moneyMaybeSent(p: { status: string; customerPaidAt?: Date | string | null } | null): boolean {
+  return !!p && (p.status === 'PAID' || !!p.customerPaidAt);
+}
+
+function toPublicOrder(row: OrderRow, items: OrderItemRow[], payment: object | null, includeCustomer: boolean, shopTolerance = '1.00') {
   const staff = includeCustomer; // the same rule: shop staff see who handles it and what was weighed out
   return {
     id: row.id,
@@ -176,7 +182,13 @@ async function placeOrderTx(conn: PoolConnection, p: PlaceOrderParams): Promise<
   if (paidNow) {
     await ordersRepository.insertStatusHistory(conn, { shopId: p.shopId, orderId, fromStatus: 'PLACED', toStatus: 'COMPLETED', changedBy: p.actorUserId, note: 'Counter sale: paid and handed over' });
   }
-  await ordersRepository.insertPayment(conn, { shopId: p.shopId, orderId, method: p.paymentMethod, amount: grandTotal, status: paidNow ? 'PAID' : 'PENDING' });
+  // Online: the shop's own UPI ID when it has one, else the platform gateway when that's switched on.
+  let channel: 'UPI' | 'GATEWAY' | null = null;
+  if (p.paymentMethod === 'ONLINE') {
+    channel = onlineChannelOf(await ordersRepository.shopUpi(conn, p.shopId));
+    if (!channel) throw new AppError(409, 'This shop does not take online payment yet. Choose cash and pay at the shop.', 'ONLINE_NOT_AVAILABLE');
+  }
+  await ordersRepository.insertPayment(conn, { shopId: p.shopId, orderId, method: p.paymentMethod, channel, amount: grandTotal, status: paidNow ? 'PAID' : 'PENDING' });
   if (paidNow) {
     await invoicesService.generateForOrder(conn, p.shopId, orderId, grandTotal);
   }
@@ -319,7 +331,9 @@ export const ordersService = {
     if (!order) throw notFound();
     if (ctx.role === 'CUSTOMER' && order.customer_id !== ctx.customerId) throw notFound();
     const items = await ordersRepository.getItems(ctx.shopId, orderId);
-    const payment = await ordersRepository.getPayment(ctx.shopId, orderId);
+    const fullPayment = await ordersRepository.getPayment(ctx.shopId, orderId);
+    // Who in the shop confirmed it is the shop's business, not the customer's.
+    const payment = fullPayment && ctx.role === 'CUSTOMER' ? { ...fullPayment, confirmedBy: undefined } : fullPayment;
     const tolerance = ctx.role === 'CUSTOMER' ? '1.00' : await ordersRepository.shopTolerance(ctx.shopId);
     return toPublicOrder(order, items, payment, ctx.role !== 'CUSTOMER', tolerance);
   },
@@ -341,6 +355,10 @@ export const ordersService = {
         }
         if (order.status !== 'PLACED') {
           throw new AppError(409, 'Order can no longer be cancelled once the shop has accepted it — contact the shop directly', 'CANNOT_SELF_CANCEL');
+        }
+        // Money may already be in the shop's account: cancelling must go through the shop, who refunds it.
+        if (moneyMaybeSent(await ordersRepository.getPayment(ctx.shopId, orderId))) {
+          throw new AppError(409, 'You have already paid for this order, so ask the shop to cancel it and return your money', 'PAID_CANNOT_SELF_CANCEL');
         }
       }
 
@@ -381,6 +399,14 @@ export const ordersService = {
     const refreshed = await ordersRepository.findById(ctx.shopId, orderId);
     const orderNumber = refreshed?.order_number ?? `#${orderId}`;
     const customerId = refreshed?.customer_id;
+
+    if (input.status === 'CANCELLED' && ctx.role !== 'CUSTOMER') {
+      const pay = await ordersRepository.getPayment(ctx.shopId, orderId);
+      if (pay && pay.method === 'ONLINE' && moneyMaybeSent(pay)) {
+        const how = pay.status === 'PAID' ? 'was paid online' : 'the customer says they paid by UPI';
+        notificationsService.notifyVendor(ctx.shopId, 'REFUND_NEEDED', 'Return the money', `Order ${orderNumber} was cancelled but ${how}. Send ₹${refreshed?.grand_total ?? ''} back to the customer.`);
+      }
+    }
 
     if (input.status === 'CANCELLED' && ctx.role === 'CUSTOMER') {
       notificationsService.notifyVendor(ctx.shopId, 'ORDER_CANCELLED', 'Order cancelled by customer', `Order ${orderNumber} was cancelled by the customer.`);

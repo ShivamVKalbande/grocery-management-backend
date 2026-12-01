@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UPI_REF } from './upi';
 
 /**
  * Generic stub payload shape — adapt this when you wire a real gateway.
@@ -12,3 +13,16 @@ export const webhookPayloadSchema = z.object({
   status: z.enum(['PAID', 'FAILED']),
 });
 export type WebhookPayload = z.infer<typeof webhookPayloadSchema>;
+
+/** "I have paid": the UPI reference is optional (many people won't find it), but must look like one. */
+export const customerPaidSchema = z.object({
+  reference: z
+    .string()
+    .trim()
+    .max(30)
+    .regex(UPI_REF, 'The UPI reference is the 12-digit number in your UPI app, under the payment')
+    .optional()
+    .nullable()
+    .or(z.literal(''))
+    .transform((v) => (v ? v : null)),
+});

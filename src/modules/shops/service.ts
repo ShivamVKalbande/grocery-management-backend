@@ -1,5 +1,6 @@
 import { issueTempPassword, newTempPassword } from '../auth/tempPassword';
 import { AppError } from '../../middleware/error.middleware';
+import { env } from '../../config/env';
 import { money } from '../../utils/decimal';
 import { Ctx } from '../../utils/params';
 import { writeAuditLog } from '../audit/service';
@@ -23,6 +24,12 @@ const toAdminShop = (r: ShopSummaryRow) => ({
   lastOrderAt: r.last_order_at,
 });
 
+/** How this shop takes online payment right now: its own UPI ID first, else the platform gateway if switched on. */
+export function onlineChannelOf(r: { upi_id?: unknown }): 'UPI' | 'GATEWAY' | null {
+  if (r.upi_id) return 'UPI';
+  return env.payments.gatewayEnabled ? 'GATEWAY' : null;
+}
+
 const toMyShop = (r: Record<string, unknown>) => ({
   id: r.id,
   name: r.name,
@@ -34,6 +41,11 @@ const toMyShop = (r: Record<string, unknown>) => ({
   weighTolerancePercent: r.weigh_tolerance_percent,
   autoAssignOrders: !!r.auto_assign_orders,
   staffCanSeeCosts: !!r.staff_can_see_costs,
+  // Everyone may know whether online payment is offered; the UPI ID itself is for the owner and managers
+  // (a customer gets it only on the pay screen of their own order). See shopsController.getMine.
+  onlinePayment: onlineChannelOf(r),
+  upiId: (r.upi_id as string | null) ?? null,
+  upiPayeeName: (r.upi_payee_name as string | null) ?? null,
 });
 
 export const shopsService = {
@@ -82,7 +94,7 @@ export const shopsService = {
       action: 'SHOP_DETAILS_UPDATED',
       entityType: 'SHOP',
       entityId: ctx.shopId,
-      oldValues: { name: before?.name, address: before?.address, phone: before?.phone, weighTolerancePercent: before?.weigh_tolerance_percent, autoAssignOrders: !!before?.auto_assign_orders, staffCanSeeCosts: !!before?.staff_can_see_costs },
+      oldValues: { name: before?.name, address: before?.address, phone: before?.phone, weighTolerancePercent: before?.weigh_tolerance_percent, autoAssignOrders: !!before?.auto_assign_orders, staffCanSeeCosts: !!before?.staff_can_see_costs, upiId: before?.upi_id ?? null, upiPayeeName: before?.upi_payee_name ?? null },
       newValues: input,
     });
     return toMyShop((await shopsRepository.findById(ctx.shopId))!);

@@ -21,7 +21,10 @@ export const shopsController = {
     const ctx = requireContext(req);
     const shop = await shopsService.getMyShop(ctx.shopId);
     // Tells the screens whether to show purchase prices to the person signed in.
-    res.json(shop ? { ...shop, youCanSeeCosts: await canSeeCosts(ctx) } : shop);
+    if (!shop) return res.json(shop);
+    const seesUpi = ctx.role === 'SHOP_OWNER' || ctx.role === 'SHOP_MANAGER';
+    const { upiId, upiPayeeName, ...rest } = shop;
+    res.json({ ...rest, ...(seesUpi ? { upiId, upiPayeeName } : {}), youCanSeeCosts: await canSeeCosts(ctx) });
   },
 
   async updateMine(req: Request, res: Response) {

@@ -54,6 +54,9 @@ export const env = {
   },
 
   payments: {
+    // The platform-wide gateway (one Razorpay account) is off unless switched on. Shops take online
+    // payment through their own UPI ID instead; per-shop Razorpay accounts come later.
+    gatewayEnabled: process.env.PAYMENTS_GATEWAY_ENABLED === 'true',
     // Public key id the frontend passes to the gateway's checkout SDK. Safe to expose client-side.
     gatewayKeyId: process.env.PAYMENTS_GATEWAY_KEY_ID ?? '',
     // Secret used only to verify webhook signatures server-side. Never sent to the client.

@@ -3,11 +3,32 @@ import { AppError } from '../../middleware/error.middleware';
 import { parseId, requireContext } from '../../utils/params';
 import { paymentGateway } from './gateway';
 import { paymentsService } from './service';
-import { webhookPayloadSchema } from './validation';
+import { customerPaidSchema, webhookPayloadSchema } from './validation';
 
 export const paymentsController = {
   async initiate(req: Request, res: Response) {
     res.json(await paymentsService.initiate(requireContext(req), parseId(req.params.orderId, 'orderId')));
+  },
+
+  async upiDetails(req: Request, res: Response) {
+    res.json(await paymentsService.upiDetails(requireContext(req), parseId(req.params.orderId, 'orderId')));
+  },
+
+  async customerSaysPaid(req: Request, res: Response) {
+    const { reference } = customerPaidSchema.parse(req.body ?? {});
+    res.json(await paymentsService.customerSaysPaid(requireContext(req), parseId(req.params.orderId, 'orderId'), reference));
+  },
+
+  async confirmUpi(req: Request, res: Response) {
+    res.json(await paymentsService.confirmUpi(requireContext(req), parseId(req.params.orderId, 'orderId')));
+  },
+
+  async upiNotReceived(req: Request, res: Response) {
+    res.json(await paymentsService.upiNotReceived(requireContext(req), parseId(req.params.orderId, 'orderId')));
+  },
+
+  async upiWaiting(req: Request, res: Response) {
+    res.json(await paymentsService.upiWaiting(requireContext(req)));
   },
 
   async markCashPaid(req: Request, res: Response) {

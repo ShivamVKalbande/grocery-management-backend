@@ -38,6 +38,32 @@ be left with half a migration (the trouble MySQL gave). `npm run migrate:status`
 macOS / Linux: install PostgreSQL 16 from your package manager, run the three SQL lines with `sudo -u postgres psql`, then the same
 `npm` commands.
 
+## Online payment: UPI straight to each shop (migration 007)
+
+Every shop is paid into its own account; the platform never holds the money. The owner saves the shop's UPI ID in
+My shop (`PATCH /shops/me {upiId, upiPayeeName}`, owner only, checked as `name@bank`, stored lowercase; empty turns it
+off). `GET /shops/me` returns `onlinePayment: 'UPI' | 'GATEWAY' | null` to everyone, and `upiId`/`upiPayeeName` only to
+the owner and managers.
+
+- An ONLINE order gets `payments.channel = 'UPI'` when the shop has a UPI ID, `'GATEWAY'` when the platform gateway is
+  switched on (`PAYMENTS_GATEWAY_ENABLED=true`, still a stub; leave it off in production), else it is refused
+  (`ONLINE_NOT_AVAILABLE`).
+- `GET /payments/:orderId/upi` (that order's customer): the `upi://pay?pa=…&pn=…&am=…&cu=INR&tn=Order …` link, built on
+  the server from the saved UPI ID and the order's own amount (`src/modules/payments/upi.ts`).
+- `POST /payments/:orderId/upi-paid {reference?}` (customer): "I have paid". Sets `customer_paid_at`/`customer_ref` and
+  sends `UPI_TO_CHECK` to the shop. The payment stays **PENDING**.
+- `POST /payments/:orderId/confirm-upi` (owner/manager): the money is in the shop's UPI app → PAID, `confirmed_by`,
+  invoice, audit `PAYMENT_RECEIVED_UPI`, customer notified. **The only way a UPI payment becomes PAID.**
+- `POST /payments/:orderId/upi-not-received` (owner/manager): clears the claim, tells the customer (`PAYMENT_NOT_RECEIVED`).
+- `GET /payments/upi-waiting` (owner/manager): UPI payments not confirmed yet, the ones customers say they paid first.
+- `mark-cash-paid` also works on a waiting UPI order (switches it to CASH), except while the customer says they paid.
+- A customer who said they paid can't cancel the order themselves; a shop cancel of a paid/claimed UPI order sends
+  `REFUND_NEEDED` (the refund itself is done by the owner in their UPI app).
+- `GET /orders/:id` `payment` adds `channel`, `customerPaidAt`, `customerRef`, `confirmedAt`, `confirmedBy` (shop only).
+
+Tests: `tests/upi-payments.test.ts`. Later: each shop connecting its own Razorpay account (OAuth, per-shop tokens), which
+fills `channel = 'GATEWAY'` per shop.
+
 ## Expenses and net profit
 
 `src/modules/expenses` (owner and managers): `GET /expenses?month=2026-11` (expenses, totals by category against last
@@ -134,7 +160,7 @@ React frontend, or CI (run `npm test` on every push — see below).
   only ACTIVE + available products, 404 on hidden ones, and the `lowStock` filter is
   ignored for them (it would let them probe stock levels). One deliberate exception: the
   checkout error for over-ordering says "available X, requested Y".
-- `GET /orders/:id` now includes `payment: {method, status}`.
+- `GET /orders/:id` now includes `payment: {method, status}` (UPI details added in migration 007, see above).
 - New `GET /customers/me` (name, mobile, email, and the customer's one shop).
 - `GET /inventory/:id/transactions` is camelCase like everything else.
 - 6 new tests in `tests/customer-visibility.test.ts`.

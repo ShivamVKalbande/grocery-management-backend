@@ -87,7 +87,7 @@ export const shopsRepository = {
   // For the shop's own "who am I" endpoint — shop_id comes from req.context, never from the client.
   async findById(shopId: number) {
     const [rows] = await pool.query<RowDataPacket[]>(
-      'SELECT id, name, shop_code, address, phone, status, weigh_tolerance_percent, auto_assign_orders, staff_can_see_costs FROM shops WHERE id = :shopId LIMIT 1',
+      'SELECT id, name, shop_code, address, phone, status, weigh_tolerance_percent, auto_assign_orders, staff_can_see_costs, upi_id, upi_payee_name FROM shops WHERE id = :shopId LIMIT 1',
       { shopId }
     );
     return rows[0];
@@ -95,11 +95,11 @@ export const shopsRepository = {
 
   async update(
     shopId: number,
-    fields: { name?: string; address?: string | null; phone?: string | null; status?: 'ACTIVE' | 'INACTIVE'; weighTolerancePercent?: string; autoAssignOrders?: boolean; staffCanSeeCosts?: boolean }
+    fields: { name?: string; address?: string | null; phone?: string | null; status?: 'ACTIVE' | 'INACTIVE'; weighTolerancePercent?: string; autoAssignOrders?: boolean; staffCanSeeCosts?: boolean; upiId?: string | null; upiPayeeName?: string | null }
   ): Promise<void> {
     const sets: string[] = [];
     const params: Record<string, unknown> = { shopId };
-    const COLUMN = { name: 'name', address: 'address', phone: 'phone', status: 'status', weighTolerancePercent: 'weigh_tolerance_percent', autoAssignOrders: 'auto_assign_orders', staffCanSeeCosts: 'staff_can_see_costs' } as const;
+    const COLUMN = { name: 'name', address: 'address', phone: 'phone', status: 'status', weighTolerancePercent: 'weigh_tolerance_percent', autoAssignOrders: 'auto_assign_orders', staffCanSeeCosts: 'staff_can_see_costs', upiId: 'upi_id', upiPayeeName: 'upi_payee_name' } as const;
     for (const key of Object.keys(COLUMN) as (keyof typeof COLUMN)[]) {
       if (fields[key] !== undefined) {
         sets.push(`${COLUMN[key]} = :${key}`);

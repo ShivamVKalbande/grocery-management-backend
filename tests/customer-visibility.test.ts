@@ -81,7 +81,7 @@ describe('order payment info and customer profile', () => {
       .post('/api/v1/orders')
       .set('Authorization', `Bearer ${customerToken}`)
       .send({ items: [{ productId: product.id, quantity: '1.000' }], paymentMethod: 'CASH' });
-    expect(order.body.payment).toEqual({ method: 'CASH', status: 'PENDING' });
+    expect(order.body.payment).toMatchObject({ method: 'CASH', status: 'PENDING', channel: null, customerPaidAt: null });
 
     await request(app).post(`/api/v1/payments/${order.body.id}/mark-cash-paid`).set('Authorization', `Bearer ${shop.ownerToken}`);
     const after = await request(app).get(`/api/v1/orders/${order.body.id}`).set('Authorization', `Bearer ${customerToken}`);

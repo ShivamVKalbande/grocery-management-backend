@@ -51,6 +51,16 @@ export interface OrderItemRow extends RowDataPacket {
   line_total: string;
 }
 
+export interface OrderPayment {
+  method: 'CASH' | 'ONLINE';
+  status: 'PENDING' | 'PAID' | 'FAILED';
+  channel: 'UPI' | 'GATEWAY' | null;
+  customerPaidAt: Date | null;
+  customerRef: string | null;
+  confirmedAt: Date | null;
+  confirmedBy: string | null;
+}
+
 export const ordersRepository = {
   /** Row-locks the shop so order-number generation is serialized per shop. */
   async lockShopForOrderNumber(conn: PoolConnection, shopId: number): Promise<string> {
@@ -161,12 +171,17 @@ export const ordersRepository = {
 
   async insertPayment(
     conn: PoolConnection,
-    params: { shopId: number; orderId: number; method: 'CASH' | 'ONLINE'; amount: string; status?: 'PENDING' | 'PAID' }
+    params: { shopId: number; orderId: number; method: 'CASH' | 'ONLINE'; channel?: 'UPI' | 'GATEWAY' | null; amount: string; status?: 'PENDING' | 'PAID' }
   ): Promise<void> {
     await conn.query(
-      `INSERT INTO payments (shop_id, order_id, method, status, amount) VALUES (:shopId, :orderId, :method, :status, :amount)`,
-      { status: 'PENDING', ...params }
+      `INSERT INTO payments (shop_id, order_id, method, channel, status, amount) VALUES (:shopId, :orderId, :method, :channel, :status, :amount)`,
+      { status: 'PENDING', channel: null, ...params }
     );
+  },
+
+  async shopUpi(conn: PoolConnection, shopId: number): Promise<{ upi_id: string | null }> {
+    const [rows] = await conn.query<RowDataPacket[]>('SELECT upi_id FROM shops WHERE id = :shopId', { shopId });
+    return { upi_id: (rows[0]?.upi_id as string) ?? null };
   },
 
   async updateStatus(conn: PoolConnection, shopId: number, orderId: number, status: string): Promise<void> {
@@ -214,12 +229,24 @@ export const ordersRepository = {
     return rows;
   },
 
-  async getPayment(shopId: number, orderId: number): Promise<{ method: 'CASH' | 'ONLINE'; status: 'PENDING' | 'PAID' | 'FAILED' } | null> {
+  async getPayment(shopId: number, orderId: number): Promise<OrderPayment | null> {
     const [rows] = await pool.query<RowDataPacket[]>(
-      'SELECT method, status FROM payments WHERE shop_id = :shopId AND order_id = :orderId LIMIT 1',
+      `SELECT p.method, p.status, p.channel, p.customer_paid_at, p.customer_ref, p.confirmed_at, u.name AS confirmed_by_name
+       FROM payments p LEFT JOIN users u ON u.id = p.confirmed_by
+       WHERE p.shop_id = :shopId AND p.order_id = :orderId LIMIT 1`,
       { shopId, orderId }
     );
-    return rows[0] ? { method: rows[0].method, status: rows[0].status } : null;
+    const r = rows[0];
+    if (!r) return null;
+    return {
+      method: r.method,
+      status: r.status,
+      channel: r.channel ?? null, // 'UPI' | 'GATEWAY' for online, null for cash
+      customerPaidAt: r.customer_paid_at ?? null, // customer tapped "I have paid" (not proof)
+      customerRef: r.customer_ref ?? null, // UPI reference they typed, if any
+      confirmedAt: r.confirmed_at ?? null,
+      confirmedBy: r.confirmed_by_name ?? null,
+    };
   },
 
   /** Same as getItems but runs on the active transaction connection, for use during cancel/restock. */
