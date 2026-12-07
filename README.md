@@ -38,6 +38,22 @@ be left with half a migration (the trouble MySQL gave). `npm run migrate:status`
 macOS / Linux: install PostgreSQL 16 from your package manager, run the three SQL lines with `sudo -u postgres psql`, then the same
 `npm` commands.
 
+## Product names in English, Hindi and Marathi (migration 008)
+
+Products keep their English `name` (required) plus optional `name_hi` / `name_mr`. Screens show one main name and an
+optional smaller second name.
+- Shop default: `shops.name_language` (`en`/`hi`/`mr`, default `en`) and `shops.second_name_language` (also `none`,
+  default `mr`), set by the owner with `PATCH /shops/me {nameLanguage, secondNameLanguage}` (the same language twice is
+  refused: `SAME_NAME_LANGUAGE`).
+- A person's own choice: `users.name_language` / `second_name_language` (both NULL = follow the shop).
+  `PUT /shops/me/names {main, second}` or `{followShop: true}`, for anyone in the shop, customers too.
+- `GET /shops/me` returns `names: {main, second, ownChoice}` for the person signed in.
+- `GET /products/missing-names` (owner/manager): the shop's own main products with no name in its non-English languages
+  (master-list items are left out: the admin names those). Saving is the normal `PUT /products/:id {nameHi, nameMr}`.
+- Invoice lines now carry `productNameHi` / `productNameMr`.
+
+Tests: `tests/name-languages.test.ts`.
+
 ## Online payment: UPI straight to each shop (migration 007)
 
 Every shop is paid into its own account; the platform never holds the money. The owner saves the shop's UPI ID in

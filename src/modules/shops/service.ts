@@ -46,7 +46,12 @@ const toMyShop = (r: Record<string, unknown>) => ({
   onlinePayment: onlineChannelOf(r),
   upiId: (r.upi_id as string | null) ?? null,
   upiPayeeName: (r.upi_payee_name as string | null) ?? null,
+  nameLanguage: (r.name_language as NameLanguage) ?? 'en',
+  secondNameLanguage: (r.second_name_language as SecondNameLanguage) ?? 'mr',
 });
+
+export type NameLanguage = 'en' | 'hi' | 'mr';
+export type SecondNameLanguage = NameLanguage | 'none';
 
 export const shopsService = {
   // Platform-admin-only: onboards a new tenant + its first owner in one step.
@@ -87,6 +92,11 @@ export const shopsService = {
   /** Owner edits the shop's own details (they appear on every bill). Never the code or the status. */
   async updateMyShop(ctx: Ctx, input: UpdateMyShopInput) {
     const before = await shopsRepository.findById(ctx.shopId);
+    if (input.nameLanguage !== undefined || input.secondNameLanguage !== undefined) {
+      const main = input.nameLanguage ?? before?.name_language;
+      const second = input.secondNameLanguage ?? before?.second_name_language;
+      if (main === second) throw new AppError(400, 'Choose a different language for the second name, or none', 'SAME_NAME_LANGUAGE');
+    }
     await shopsRepository.update(ctx.shopId, input);
     await writeAuditLog({
       shopId: ctx.shopId,
@@ -94,10 +104,30 @@ export const shopsService = {
       action: 'SHOP_DETAILS_UPDATED',
       entityType: 'SHOP',
       entityId: ctx.shopId,
-      oldValues: { name: before?.name, address: before?.address, phone: before?.phone, weighTolerancePercent: before?.weigh_tolerance_percent, autoAssignOrders: !!before?.auto_assign_orders, staffCanSeeCosts: !!before?.staff_can_see_costs, upiId: before?.upi_id ?? null, upiPayeeName: before?.upi_payee_name ?? null },
+      oldValues: { name: before?.name, address: before?.address, phone: before?.phone, weighTolerancePercent: before?.weigh_tolerance_percent, autoAssignOrders: !!before?.auto_assign_orders, staffCanSeeCosts: !!before?.staff_can_see_costs, upiId: before?.upi_id ?? null, upiPayeeName: before?.upi_payee_name ?? null, nameLanguage: before?.name_language, secondNameLanguage: before?.second_name_language },
       newValues: input,
     });
     return toMyShop((await shopsRepository.findById(ctx.shopId))!);
+  },
+
+  /**
+   * Which languages product names show in for this person: their own choice if they made one, else the shop's.
+   */
+  async namesFor(ctx: Ctx, shop: { nameLanguage: NameLanguage; secondNameLanguage: SecondNameLanguage }) {
+    const own = await shopsRepository.userNameLanguages(ctx.userId);
+    const mine = !!own.main;
+    return {
+      main: (own.main as NameLanguage) ?? shop.nameLanguage,
+      second: (own.second as SecondNameLanguage) ?? shop.secondNameLanguage,
+      ownChoice: mine,
+    };
+  },
+
+  async setMyNames(ctx: Ctx, choice: { followShop: true } | { main: NameLanguage; second: SecondNameLanguage }) {
+    if ('followShop' in choice) await shopsRepository.setUserNameLanguages(ctx.userId, null, null);
+    else await shopsRepository.setUserNameLanguages(ctx.userId, choice.main, choice.second);
+    const shop = await this.getMyShop(ctx.shopId);
+    return this.namesFor(ctx, shop!);
   },
 
   /** Public: the shop behind a registration link / QR code. Inactive or unknown codes are simply "not found". */

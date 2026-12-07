@@ -49,6 +49,8 @@ export const invoicesService = {
       customer: order.customer_name ? { name: order.customer_name, mobile: order.customer_mobile ?? null } : null,
       items: items.map((i) => ({
         productName: i.product_name,
+        productNameHi: i.product_name_hi ?? null,
+        productNameMr: i.product_name_mr ?? null,
         unit: i.product_unit,
         quantity: i.quantity,
         unitPrice: i.unit_price,

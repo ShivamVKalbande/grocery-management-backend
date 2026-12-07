@@ -14,6 +14,7 @@ router.get('/public/:shopCode', asyncHandler(c.getPublic));
 
 // Any shop-scoped user (owner/manager/staff/customer) reading their own shop's info; only the owner edits it.
 router.get('/me', authMiddleware, shopAuthMiddleware, asyncHandler(c.getMine));
+router.put('/me/names', authMiddleware, shopAuthMiddleware, asyncHandler(c.setMyNames)); // everyone, customers too
 router.patch('/me', authMiddleware, shopAuthMiddleware, requireRole('SHOP_OWNER'), asyncHandler(c.updateMine));
 
 // Platform admin only.

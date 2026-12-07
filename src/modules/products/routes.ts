@@ -3,6 +3,7 @@ import { authMiddleware } from '../../middleware/auth.middleware';
 import { requireRole, shopAuthMiddleware } from '../../middleware/shopAuth.middleware';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { productsBulkController as b } from './bulk';
+import { missingNamesController } from './missingNames';
 import { productsController as c } from './controller';
 import { fromMasterController } from './fromMaster';
 
@@ -20,6 +21,7 @@ router.post('/import', bulk, asyncHandler(b.importCsv)); // { csv, apply: false 
 // Pick items from the shared master list and add them with this shop's own prices and stock.
 router.post('/from-master', manage, asyncHandler(fromMasterController.add));
 
+router.get('/missing-names', bulk, asyncHandler(missingNamesController.list)); // owner/manager: Names to fill in
 router.get('/', asyncHandler(c.list));           // staff + customers browse
 router.get('/:id', asyncHandler(c.getOne));
 router.post('/', manage, asyncHandler(c.create));

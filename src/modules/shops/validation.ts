@@ -31,6 +31,18 @@ export const createShopSchema = z.object({
 /** name@handle — letters, digits, dot, dash, underscore before the @; letters and digits after it. */
 export const UPI_ID = /^[a-z0-9][a-z0-9._-]{1,99}@[a-z][a-z0-9]{1,49}$/;
 
+export const NAME_LANGUAGE = z.enum(['en', 'hi', 'mr']);
+export const SECOND_NAME_LANGUAGE = z.enum(['en', 'hi', 'mr', 'none']);
+
+/** A person's own choice of name languages, or back to the shop's default. */
+export const myNamesSchema = z.union([
+  z.object({ followShop: z.literal(true) }).strict(),
+  z
+    .object({ main: NAME_LANGUAGE, second: SECOND_NAME_LANGUAGE })
+    .strict()
+    .refine((v) => v.main !== v.second, { message: 'Choose a different language for the second name, or none', path: ['second'] }),
+]);
+
 /** What the shop owner can change about their own shop. The shop code is fixed: it's in every QR code and order number. */
 const percent = z.string().trim().regex(/^\d{1,2}(\.\d{1,2})?$/, 'A percentage like 1 or 0.5').refine((v) => Number(v) <= 20, 'At most 20%');
 
@@ -58,6 +70,9 @@ export const updateMyShopSchema = z
       .transform((v) => (v === undefined ? undefined : v === null || v === '' ? null : v)),
     // The name the customer's UPI app shows before they pay. Defaults to the shop name.
     upiPayeeName: optionalText(100),
+    // Product names: the main language and the smaller second name ('none' = no second name).
+    nameLanguage: NAME_LANGUAGE.optional(),
+    secondNameLanguage: SECOND_NAME_LANGUAGE.optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'Nothing to change' });
 
